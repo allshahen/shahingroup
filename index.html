@@ -76,7 +76,7 @@
         container.innerHTML = "";
         if (l.whatsapp) {
           const cleanWa = String(l.whatsapp).replace(/[^0-9]/g, '');
-          container.innerHTML += `<a href="https://wa.me{cleanWa}" target="_blank"><i class="fab fa-whatsapp"></i></a>`;
+          container.innerHTML += '<a href="https://wa.me' + cleanWa + '" target="_blank"><i class="fab fa-whatsapp"></i></a>';
         }
         if (l.facebook) container.innerHTML += `<a href="${l.facebook}" target="_blank"><i class="fab fa-facebook-f"></i></a>`;
         if (l.instagram) container.innerHTML += `<a href="${l.instagram}" target="_blank"><i class="fab fa-instagram"></i></a>`;
