@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAHINGROUP للتسويق والوساطة التجارية</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    body {
+      margin: 0; font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #1a1a1a, #000000);
+      color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    }
+    .header { text-align: center; padding: 30px 15px 10px; }
+    .header img { width: 170px; height: 170px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 25px rgba(212, 175, 55, 0.4); }
+    .header h1 { color: #D4AF37; margin: 15px 0 5px; font-size: 1.6rem; }
+    .header p { color: #ccc; margin: 0; font-size: 0.95rem; }
+
+    .categories-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;
+      width: 90%; max-width: 500px; margin: 25px auto;
+    }
+    .cat-btn {
+      background: linear-gradient(145deg, #161616, #0d0d0d);
+      border: 1.5px solid #D4AF37; color: #F3E5AB;
+      padding: 20px 10px; border-radius: 14px; text-decoration: none;
+      text-align: center; font-size: 1.15rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      transition: 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    }
+    .cat-btn i { font-size: 1.8rem; color: #D4AF37; }
+    .cat-btn:hover { background: #D4AF37; color: #000; transform: translateY(-3px); }
+    .cat-btn:hover i { color: #000; }
+
+    .social-section { margin-top: auto; padding: 25px 15px; text-align: center; width: 100%; background: #080808; border-top: 1px solid #222; }
+    .social-section h3 { color: #D4AF37; font-size: 1rem; margin-bottom: 15px; }
+    .social-links { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+    .social-links a {
+      width: 45px; height: 45px; border-radius: 50%; border: 1px solid #D4AF37;
+      color: #D4AF37; display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; text-decoration: none; transition: 0.3s;
+    }
+    .social-links a:hover { background: #D4AF37; color: #000; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="logo.png" alt="SHAHINGROUP">
+    <h1>SHAHINGROUP</h1>
+    <p>للتسويق والوساطة التجارية</p>
+  </div>
+
+  <div class="categories-grid">
+    <a href="category.html?cat=accessories" class="cat-btn"><i class="fas fa-gem"></i>إكسسوار</a>
+    <a href="category.html?cat=makeup" class="cat-btn"><i class="fas fa-magic"></i>مكياج</a>
+    <a href="category.html?cat=gifts" class="cat-btn"><i class="fas fa-gift"></i>هدايا</a>
+    <a href="category.html?cat=toys" class="cat-btn"><i class="fas fa-gamepad"></i>ألعاب</a>
+    <a href="category.html?cat=mobiles" class="cat-btn"><i class="fas fa-mobile-alt"></i>موبايلات</a>
+    <a href="category.html?cat=offers" class="cat-btn"><i class="fas fa-tags"></i>عروض</a>
+  </div>
+
+  <div class="social-section">
+    <h3>تواصل معنا وتابع أحدث عروضنا</h3>
+    <div class="social-links" id="socialLinks">جاري تحميل الروابط...</div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbx1olz2SsbrzPVY3r9RvHlmcX5JcmT8FR4DV5FV1m4dvQJ9z4tR3pXr2nG4gCcp-zx00A/exec";
+
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(data => {
+        const l = data.links;
+        const container = document.getElementById("socialLinks");
+        container.innerHTML = "";
+        if (l.whatsapp) {
+          const cleanWa = String(l.whatsapp).replace(/[^0-9]/g, '');
+          container.innerHTML += `<a href="https://wa.me{cleanWa}" target="_blank"><i class="fab fa-whatsapp"></i></a>`;
+        }
+        if (l.facebook) container.innerHTML += `<a href="${l.facebook}" target="_blank"><i class="fab fa-facebook-f"></i></a>`;
+        if (l.instagram) container.innerHTML += `<a href="${l.instagram}" target="_blank"><i class="fab fa-instagram"></i></a>`;
+        if (l.tiktok) container.innerHTML += `<a href="${l.tiktok}" target="_blank"><i class="fab fa-tiktok"></i></a>`;
+        if (l.telegram) container.innerHTML += `<a href="${l.telegram}" target="_blank"><i class="fab fa-telegram-plane"></i></a>`;
+      });
+  </script>
+</body>
+</html>

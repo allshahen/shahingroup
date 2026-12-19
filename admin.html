@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة إدارة SHAHINGROUP</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <style>
+    body {
+      margin: 0; font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #1a1a1a, #000000);
+      color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    }
+    .admin-bar {
+      width: 100%; background: #111; border-bottom: 2px solid #D4AF37;
+      padding: 12px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; position: sticky; top: 0; z-index: 100;
+    }
+    .admin-btn {
+      padding: 10px 18px; border-radius: 8px; border: none; font-family: 'Cairo', sans-serif;
+      font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 0.9rem;
+    }
+    .btn-add { background: #D4AF37; color: #000; }
+    .btn-links { background: #2c3e50; color: #fff; }
+    .btn-view { background: #27ae60; color: #fff; }
+
+    .header { text-align: center; padding: 20px 15px 10px; }
+    .header img { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+    .header h1 { color: #D4AF37; margin: 10px 0 0; font-size: 1.4rem; }
+
+    .categories-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;
+      width: 90%; max-width: 500px; margin: 20px auto;
+    }
+    .cat-btn {
+      background: linear-gradient(145deg, #161616, #0d0d0d);
+      border: 1.5px solid #D4AF37; color: #F3E5AB;
+      padding: 18px 10px; border-radius: 14px; text-decoration: none;
+      text-align: center; font-size: 1.1rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .cat-btn i { font-size: 1.6rem; color: #D4AF37; }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      justify-content: center; align-items: center; padding: 15px; z-index: 200;
+    }
+    .modal-content {
+      background: #1a1a1a; border: 1px solid #D4AF37; border-radius: 12px;
+      padding: 20px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-content h3 { color: #D4AF37; margin-top: 0; text-align: center; }
+    input, select, textarea {
+      width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px;
+      border: 1px solid #444; background: #0d0d0d; color: #fff; font-family: 'Cairo', sans-serif; box-sizing: border-box;
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 15px; }
+    .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-family: 'Cairo'; }
+    .save-btn { background: #D4AF37; color: #000; }
+    .close-btn { background: #555; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <div class="admin-bar">
+    <button class="admin-btn btn-add" onclick="openModal('addModal')"><i class="fas fa-plus-circle"></i> إدخال منتج</button>
+    <button class="admin-btn btn-links" onclick="openModal('linksModal')"><i class="fas fa-link"></i> روابط الشركة</button>
+    <a href="index.html" target="_blank" class="admin-btn btn-view"><i class="fas fa-eye"></i> عرض واجهة العميل</a>
+  </div>
+
+  <div class="header">
+    <img src="logo.png" alt="SHAHINGROUP">
+    <h1>SHAHINGROUP (وضع الإدارة)</h1>
+    <p style="color:#aaa; font-size:0.85rem;">اضغط على أي قسم لعرض منتجاته وتعديل أسعارها أو حذفها</p>
+  </div>
+
+  <div class="categories-grid">
+    <a href="category.html?cat=accessories&admin=1" class="cat-btn"><i class="fas fa-gem"></i>إكسسوار</a>
+    <a href="category.html?cat=makeup&admin=1" class="cat-btn"><i class="fas fa-magic"></i>مكياج</a>
+    <a href="category.html?cat=gifts&admin=1" class="cat-btn"><i class="fas fa-gift"></i>هدايا</a>
+    <a href="category.html?cat=toys&admin=1" class="cat-btn"><i class="fas fa-gamepad"></i>ألعاب</a>
+    <a href="category.html?cat=mobiles&admin=1" class="cat-btn"><i class="fas fa-mobile-alt"></i>موبايلات</a>
+    <a href="category.html?cat=offers&admin=1" class="cat-btn"><i class="fas fa-tags"></i>عروض</a>
+  </div>
+
+  <div class="modal" id="addModal">
+    <div class="modal-content">
+      <h3>إضافة منتج جديد</h3>
+      <input type="password" id="adminPass" placeholder="كلمة مرور الأدمن" required>
+      <select id="pCat">
+        <option value="accessories">إكسسوار</option>
+        <option value="makeup">مكياج</option>
+        <option value="gifts">هدايا</option>
+        <option value="toys">ألعاب</option>
+        <option value="mobiles">موبايلات</option>
+        <option value="offers">عروض</option>
+      </select>
+      <input type="text" id="pName" placeholder="اسم المنتج" required>
+      <div style="display:flex; gap:8px;">
+        <input type="number" id="pPrice" placeholder="السعر" style="flex:2;" required>
+        <select id="pCurrency" style="flex:1;">
+          <option value="$">$</option>
+          <option value="ل.س">ل.س</option>
+          <option value="ر.س">ر.س</option>
+          <option value="د.إ">د.إ</option>
+        </select>
+      </div>
+      <label style="font-size:0.85rem; color:#D4AF37;">اختر صورة المنتج من جهازك:</label>
+      <input type="file" id="pImage" accept="image/*" required>
+      <textarea id="pDesc" rows="3" placeholder="وصف المنتج وتفاصيله..."></textarea>
+      <p id="addStatus" style="text-align:center; color:#D4AF37;"></p>
+      <div class="modal-actions">
+        <button class="save-btn" onclick="submitProduct()">حفظ ونشر</button>
+        <button class="close-btn" onclick="closeModal('addModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="linksModal">
+    <div class="modal-content">
+      <h3>تحديث روابط الشركة</h3>
+      <input type="password" id="linksPass" placeholder="كلمة مرور الأدمن">
+      <input type="text" id="lWhatsapp" placeholder="رقم واتساب مع الرمز الدولي (مثال: 963900000000)">
+      <input type="url" id="lFacebook" placeholder="رابط صفحة فيسبوك">
+      <input type="url" id="lInstagram" placeholder="رابط إنستغرام">
+      <input type="url" id="lTiktok" placeholder="رابط تيك توك">
+      <input type="url" id="lTelegram" placeholder="رابط تلغرام">
+      <p id="linksStatus" style="text-align:center; color:#D4AF37;"></p>
+      <div class="modal-actions">
+        <button class="save-btn" onclick="submitLinks()">حفظ الروابط</button>
+        <button class="close-btn" onclick="closeModal('linksModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbx1olz2SsbrzPVY3r9RvHlmcX5JcmT8FR4DV5FV1m4dvQJ9z4tR3pXr2nG4gCcp-zx00A/exec";
+
+    fetch(API_URL).then(r => r.json()).then(data => {
+      if(data.links) {
+        document.getElementById("lWhatsapp").value = data.links.whatsapp || "";
+        document.getElementById("lFacebook").value = data.links.facebook || "";
+        document.getElementById("lInstagram").value = data.links.instagram || "";
+        document.getElementById("lTiktok").value = data.links.tiktok || "";
+        document.getElementById("lTelegram").value = data.links.telegram || "";
+      }
+    });
+
+    function openModal(id) { document.getElementById(id).style.display = "flex"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+    function submitProduct() {
+      const status = document.getElementById("addStatus");
+      const fileInput = document.getElementById("pImage");
+      if (!fileInput.files[0]) { status.innerText = "يرجى اختيار صورة أولاً"; return; }
+
+      status.innerText = "جاري رفع الصورة وحفظ المنتج...";
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const payload = {
+          action: "add",
+          password: document.getElementById("adminPass").value,
+          category: document.getElementById("pCat").value,
+          name: document.getElementById("pName").value,
+          price: document.getElementById("pPrice").value,
+          currency: document.getElementById("pCurrency").value,
+          description: document.getElementById("pDesc").value,
+          imageBase64: e.target.result,
+          imageName: fileInput.files[0].name
+        };
+        sendRequest(payload, status, () => {
+          document.getElementById("pName").value = "";
+          document.getElementById("pPrice").value = "";
+          document.getElementById("pDesc").value = "";
+          fileInput.value = "";
+        });
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function submitLinks() {
+      const status = document.getElementById("linksStatus");
+      status.innerText = "جاري حفظ الروابط...";
+      const payload = {
+        action: "updateLinks",
+        password: document.getElementById("linksPass").value,
+        links: {
+          whatsapp: document.getElementById("lWhatsapp").value,
+          facebook: document.getElementById("lFacebook").value,
+          instagram: document.getElementById("lInstagram").value,
+          tiktok: document.getElementById("lTiktok").value,
+          telegram: document.getElementById("lTelegram").value
+        }
+      };
+      sendRequest(payload, status);
+    }
+
+    function sendRequest(payload, statusEl, onSuccess) {
+      fetch(API_URL, { method: "POST", body: JSON.stringify(payload) })
+        .then(r => r.json())
+        .then(res => {
+          statusEl.innerText = res.status === "success" ? "✅ " + res.message : "❌ " + res.message;
+          if (res.status === "success" && onSuccess) onSuccess();
+        })
+        .catch(() => statusEl.innerText = "❌ حدث خطأ في الاتصال");
+    }
+  </script>
+</body>
+</html>
