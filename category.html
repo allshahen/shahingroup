@@ -25,6 +25,16 @@
     }
     .cat-title { margin: 0; font-size: 1.3rem; color: var(--primary); }
 
+    .search-box {
+      max-width: 600px; margin: 18px auto 5px; padding: 0 20px;
+    }
+    .search-box input {
+      width: 100%; padding: 12px 16px; border-radius: 10px;
+      border: 1.5px solid var(--primary); background: var(--card-bg);
+      color: var(--text-color); font-size: 1rem; font-family: inherit;
+      box-sizing: border-box; outline: none;
+    }
+
     .products-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 20px; padding: 20px; max-width: 1100px; margin: auto;
@@ -45,10 +55,11 @@
       border-radius: 8px; text-decoration: none; font-weight: bold; display: block;
     }
     .admin-controls {
-      display: flex; gap: 8px; margin-top: 10px; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 10px;
+      display: flex; gap: 6px; margin-top: 10px; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 10px;
     }
-    .edit-price-btn { flex: 1; background: #f39c12; color: #000; border: none; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    .del-btn { flex: 1; background: #e74c3c; color: #fff; border: none; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .edit-price-btn { flex: 1; background: #f39c12; color: #000; border: none; padding: 8px 4px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.82rem; }
+    .edit-desc-btn  { flex: 1; background: #3498db; color: #fff; border: none; padding: 8px 4px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.82rem; }
+    .del-btn        { flex: 1; background: #e74c3c; color: #fff; border: none; padding: 8px 4px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.82rem; }
   </style>
 </head>
 <body>
@@ -59,15 +70,21 @@
     <img src="logo.png" alt="Logo" style="width:45px; height:45px; border-radius:50%;">
   </div>
 
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="🔍 ابحث عن منتج بالاسم أو التفاصيل..." oninput="filterProducts()">
+  </div>
+
   <div class="products-grid" id="productsGrid">
     <p style="text-align:center; grid-column: 1/-1;">جاري تحميل العروض...</p>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbx1olz2SsbrzPVY3r9RvHlmcX5JcmT8FR4DV5FV1m4dvQJ9z4tR3pXr2nG4gCcp-zx00A/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbx1olz2SsbrzPVY3r9RvH1mcX51cmT8FR4DV5FVlm4dvQJ9z4tR3px2nG4gCcp-zx00A/exec";
     const urlParams = new URLSearchParams(window.location.search);
     const currentCat = urlParams.get("cat") || "accessories";
     const isAdmin = urlParams.get("admin") === "1";
+    let allCategoryItems = [];
+    let waNumber = "";
 
     if (isAdmin) {
       document.getElementById("backLink").href = "admin.html";
@@ -89,44 +106,44 @@
     document.documentElement.style.setProperty('--primary', theme.primary);
     document.documentElement.style.setProperty('--text-color', theme.text);
 
-    // تحويل روابط Google Drive لصيغة العرض المباشر السريع
-    function fixDriveImage(url) {
-      if (!url) return "";
-      const match = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-      return "https://drive.google" + ".com/thumbnail?id=" + match[1] + "&sz=w800";
-
-
-      }
-      return url;
+    function prepareData(data) {
+      waNumber = (data.links && data.links.whatsapp) ? String(data.links.whatsapp).replace(/[^0-9]/g, '') : "";
+      allCategoryItems = (data.products || []).filter(p => p.category === currentCat);
+      filterProducts();
     }
 
-    function renderProducts(data) {
-      const grid = document.getElementById("productsGrid");
-      const waNumber = (data.links && data.links.whatsapp) ? String(data.links.whatsapp).replace(/[^0-9]/g, '') : "";
-      const items = (data.products || []).filter(p => p.category === currentCat);
+    function filterProducts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = allCategoryItems.filter(p =>
+        String(p.name).toLowerCase().includes(q) ||
+        String(p.description).toLowerCase().includes(q)
+      );
+      renderList(filtered);
+    }
 
+    function renderList(items) {
+      const grid = document.getElementById("productsGrid");
       if (items.length === 0) {
-        grid.innerHTML = '<p style="text-align:center; grid-column:1/-1; font-size:1.1rem;">لا توجد منتجات مضافة في هذا القسم حالياً.</p>';
+        grid.innerHTML = '<p style="text-align:center; grid-column:1/-1; font-size:1.1rem;">لا توجد منتجات مطابقة حالياً.</p>';
         return;
       }
 
       grid.innerHTML = "";
       items.forEach(p => {
         const waMsg = encodeURIComponent("مرحباً SHAHINGROUP، أرغب بالاستفسار عن المنتج: " + p.name + " (السعر: " + p.price + " " + p.currency + ")");
-        const waLink = waNumber ? ("https://wa.me/" + waNumber + "?text=" + waMsg) : "#";
-        const imgSrc = fixDriveImage(p.image);
+        const waLink = waNumber ? ("https://wa" + ".me/" + waNumber + "?text=" + waMsg) : "#";
 
         const adminHtml = isAdmin ? (
           '<div class="admin-controls">' +
             '<button class="edit-price-btn" onclick="editPrice(\'' + p.id + '\', \'' + p.price + '\')">تعديل السعر</button>' +
+            '<button class="edit-desc-btn" onclick="editDesc(\'' + p.id + '\')">تعديل التفاصيل</button>' +
             '<button class="del-btn" onclick="deleteProduct(\'' + p.id + '\')">حذف</button>' +
           '</div>'
         ) : "";
 
         grid.innerHTML +=
           '<div class="card">' +
-         '<img src="' + imgSrc + '" referrerpolicy="no-referrer" alt="' + p.name + '">' +
+            '<img src="' + p.image + '" referrerpolicy="no-referrer" alt="' + p.name + '">' +
             '<div class="card-body">' +
               '<h3 class="card-title">' + p.name + '</h3>' +
               '<p class="card-desc">' + p.description + '</p>' +
@@ -139,13 +156,13 @@
     }
 
     const cached = localStorage.getItem("shahin_data");
-    if (cached) renderProducts(JSON.parse(cached));
+    if (cached) prepareData(JSON.parse(cached));
 
     fetch(API_URL)
       .then(res => res.json())
       .then(data => {
         localStorage.setItem("shahin_data", JSON.stringify(data));
-        renderProducts(data);
+        prepareData(data);
       });
 
     function editPrice(id, oldPrice) {
@@ -154,18 +171,18 @@
       const password = prompt("أدخل كلمة مرور الأدمن للتأكيد:");
       if (!password) return;
 
-      fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "updatePrice", id: id, newPrice: newPrice, password: password })
-      })
-      .then(r => r.json())
-      .then(res => {
-        alert(res.message);
-        if (res.status === "success") {
-          localStorage.removeItem("shahin_data");
-          location.reload();
-        }
-      });
+      sendAdminAction({ action: "updatePrice", id: id, newPrice: newPrice, password: password });
+    }
+
+    function editDesc(id) {
+      const item = allCategoryItems.find(x => x.id == id);
+      const oldDesc = item ? item.description : "";
+      const newDesc = prompt("أدخل التفاصيل الجديدة للمنتج:", oldDesc);
+      if (newDesc === null || newDesc === oldDesc) return;
+      const password = prompt("أدخل كلمة مرور الأدمن للتأكيد:");
+      if (!password) return;
+
+      sendAdminAction({ action: "updateDesc", id: id, newDesc: newDesc, password: password });
     }
 
     function deleteProduct(id) {
@@ -173,9 +190,13 @@
       const password = prompt("أدخل كلمة مرور الأدمن للتأكيد:");
       if (!password) return;
 
+      sendAdminAction({ action: "delete", id: id, password: password });
+    }
+
+    function sendAdminAction(payload) {
       fetch(API_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "delete", id: id, password: password })
+        body: JSON.stringify(payload)
       })
       .then(r => r.json())
       .then(res => {
@@ -189,4 +210,3 @@
   </script>
 </body>
 </html>
-
