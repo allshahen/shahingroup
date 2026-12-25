@@ -155,13 +155,9 @@
       });
     }
 
-   const cached = localStorage.getItem("shahin_data_" + currentCat);
-    if (cached) prepareData(JSON.parse(cached));
-
-    fetch(API_URL)
+      fetch(API_URL)
       .then(res => res.json())
       .then(data => {
-        localStorage.setItem("shahin_data_" + currentCat, JSON.stringify(data));
         prepareData(data);
       });
 
