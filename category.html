@@ -155,13 +155,13 @@
       });
     }
 
-    const cached = localStorage.getItem("shahin_data");
+   const cached = localStorage.getItem("shahin_data_" + currentCat);
     if (cached) prepareData(JSON.parse(cached));
 
-    fetch(API_URL)
+    fetch(API_URL + "?cat=" + currentCat)
       .then(res => res.json())
       .then(data => {
-        localStorage.setItem("shahin_data", JSON.stringify(data));
+        localStorage.setItem("shahin_data_" + currentCat, JSON.stringify(data));
         prepareData(data);
       });
 
@@ -202,7 +202,7 @@
       .then(res => {
         alert(res.message);
         if (res.status === "success") {
-          localStorage.removeItem("shahin_data");
+         localStorage.removeItem("shahin_data_" + currentCat);
           location.reload();
         }
       });
